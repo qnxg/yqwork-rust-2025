@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use crate::result::{AppError, RouterResult};
 use crate::service::qnxg::permission::PermissionItem;
+use crate::service::qnxg::role::Role;
 use crate::service::qnxg::user::{User, UserBasicInfo, UserStatus};
 use crate::{service, utils};
 use anyhow::anyhow;
@@ -370,12 +371,15 @@ async fn get_whoami(req: &mut salvo::Request) -> RouterResult {
     struct GetWhoamiResp {
         user: User,
         permissions: Vec<PermissionItem>,
+        roles: Vec<Role>,
     }
     let user = utils::auth::parse_token(req).await?;
     let permissions = service::qnxg::user::get_user_permission(user.id).await?;
+    let roles = service::qnxg::role::get_user_roles(user.id).await?;
     Ok(GetWhoamiResp {
         user,
         permissions: permissions.into_inner(),
+        roles,
     }
     .into())
 }
