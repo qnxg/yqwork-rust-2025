@@ -26,7 +26,8 @@ impl Permission {
             })
     }
     pub fn is_admin(&self) -> bool {
-        self.has("*") || ["system", "yq", "hdwsh"].iter().all(|v| self.has(v))
+        self.items.iter().any(|item| item.permission == "*")
+            || ["system", "yq", "hdwsh"].iter().all(|v| self.has(v))
     }
     pub fn into_inner(self) -> Vec<PermissionItem> {
         self.items
